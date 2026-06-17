@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JBRAVINSTORE - Toko Akun Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .app {
+            width: 100%;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Pembungkus Halaman untuk Geser */
+        .pages-wrapper {
+            display: flex;
+            width: 300%;
+            height: 100vh;
+            transition: transform 0.3s ease-out;
+            will-change: transform;
+        }
+
+        /* Halaman */
+        .page {
+            width: 33.333%;
+            min-height: 100vh;
+            padding-bottom: 90px;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0066ff, #2563eb);
+            color: white;
+            padding: 24px 20px;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            box-shadow: 0 4px 12px rgba(0, 102, 255, 0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.92;
+            margin-bottom: 15px;
+        }
+
+        .header input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            outline: none;
+            font-size: 14px;
+            background: #fff;
+            color: #1e293b;
+        }
+
+        /* Banner */
+        .banner {
+            margin: 20px;
+            background: linear-gradient(135deg, #1d4ed8, #475569);
+            color: white;
+            padding: 28px 20px;
+            text-align: center;
+            border-radius: 20px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .banner h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        /* Gelembung Teks Biru */
+        .gelembung-biru {
+            display: inline-block;
+            background-color: #0066ff;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            margin: 4px 2px;
+        }
+
+        /* Menu */
+        .menu {
+            margin: 20px;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .menu button,
+        .menu a {
+            border: none;
+            background: none;
+            text-decoration: none;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .menu span {
+            font-size: 13px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Halaman Produk */
+        .top {
+            background: linear-gradient(135deg, #0066ff, #3b82f6);
+            color: white;
+            text-align: center;
+            padding: 22px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,102,255,0.18);
+        }
+
+        .produk-grid {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Efek jika sudah laku */
+        .card.laku {
+            opacity: 0.75;
+        }
+        .card.laku .slider img {
+            filter: grayscale(100%);
+        }
+        .status-laku {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ef4444;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 12px;
+            z-index: 2;
+        }
+
+        .slider {
+            width: 100%;
+            height: 130px;
+            overflow-x: auto;
+            display: flex;
+            scroll-snap-type: x mandatory;
+        }
+
+        .slider img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            transition: filter 0.3s ease;
+        }
+
+        .card-body {
+            padding: 14px;
+        }
+
+        .card-body h3 {
+            font-size: 15px;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        .harga {
+            color: #0066ff;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .deskripsi {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .tombol-grup {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tombol-grup button {
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .detail { background: #f3f4f6; color: #1e293b; }
+        .beli { background: #0066ff; color: white; }
+        .beli:disabled { background: #94a3b8; cursor: not-allowed; }
+        .bagikan { background: #10b981; color: white; }
+        .edit { background: #f59e0b; color: white; }
+        .status { background: #8b5cf6; color: white; }
+        .hapus { background: #ef4444; color: white; }
+
+        /* HALAMAN DETAIL PRODUK */
+        .detail-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: #121212;
+            color: #fff;
+            z-index: 200;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .detail-page.laku .detail-slider img {
+            filter: grayscale(100%);
+        }
+
+        .detail-header {
+            padding: 15px;
+            background: #1e1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .kembali {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .detail-slider {
+            width: 100%;
+            height: 220px;
+            overflow-x: auto;
+            display: flex;
+            scroll-snap-type: x mandatory;
+            background: #000;
+        }
+
+        .detail-slider img {
+            width: 100%;
+            height: 220px;
+            object-fit: contain;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            transition: filter 0.3s ease;
+        }
+
+        .detail-info {
+            padding: 20px;
+        }
+
+        .kategori {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .tag.game { background: #ff5722; color: white; }
+        .tag.jenis { background: #333; color: #ddd; }
+        .tag.status-laku { background: #ef4444; color: white; display: none; }
+
+        .detail-info h2 {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .harga-besar {
+            font-size: 26px;
+            color: #ff4081;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .deskripsi-lengkap {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 12px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-size: 15px;
+            color: #e0e0e0;
+        }
+
+        .btn-beli-panjang {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #ff4081;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .btn-beli-panjang:disabled { background: #6b7280; cursor: not-allowed; }
+        .btn-tanya {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: #2d2d2d;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .btn-bagikan {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        /* Halaman Profil */
+        .profile {
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .profile-box {
+            width: 100%;
+            max-width: 450px;
+            background: #ffffff;
+            padding: 32px 24px;
+            border-radius: 24px;
+            box-shadow: 0 8px 24px rgba(0, 102, 255, 0.15);
+            border: 1px solid #e0e7ff;
+            text-align: center;
+        }
+
+        .profile-box h1 {
+            font-size: 32px;
+            color: #0066ff;
+            margin-bottom: 12px;
+            font-weight: 800;
+        }
+
+        .deskripsi-toko {
+            font-size: 16px;
+            color: #475569;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        /* Gelembung Layanan */
+        .layanan-judul {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .layanan-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .gelembung-layanan {
+            background: linear-gradient(135deg, #e0e7ff, #dbeafe);
+            color: #1e40af;
+            padding: 10px 16px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(0, 102, 255, 0.12);
+            border: 1px solid #bfdbfe;
+        }
+
+        /* Tombol Kontak & Admin */
+        .btn-kontak {
+            display: block;
+            width: 100%;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            color: white;
+            text-decoration: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+            margin-bottom: 12px;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-kontak:active { transform: scale(0.98); }
+
+        .btn-admin {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #0066ff;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        /* Popup Form Admin */
+        .popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 300;
+            padding: 20px;
+        }
+
+        .form {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+
+        .form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .form input,
+        .form textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .form textarea { height: 90px; resize: none; }
+        .form label {
+            display: inline-block;
+            background: #0066ff;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .form button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: #0066ff;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .form button:nth-child(2) { background: #ef4444; }
+
+        /* Navigasi Bawah */
+        .bottom {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 12px rgba(0,0,0,0.1);
+            z-index: 150;
+        }
+
+        .bottom button {
+            border: none;
+            background: none;
+            font-size: 24px;
+            color: #64748b;
+            cursor: pointer;
+            padding: 8px 12px;
+        }
+
+        .bottom button.active { color: #0066ff; }
+        .bottom span { font-size: 12px; margin-top: 4px; display: block; }
+
+        /* Responsif */
+        @media (max-width: 360px) {
+            .produk-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <!-- Pembungkus Halaman untuk Geser -->
+    <div class="pages-wrapper" id="pagesWrapper">
+        <!-- Halaman Beranda -->
+        <section class="page" id="halaman0">
+            <div class="header">
+                <h1>🎮 JBRAVINSTORE</h1>
+                <p>Toko Akun Game Aman & Bergaransi ✅</p>
+                <input type="text" id="cari" placeholder="🔍 Cari nama akun...">
+            </div>
+
+            <div class="banner">
+                <h2>👋 SELAMAT DATANG</h2>
+                <p>Jual Beli Akun Game Premium Terpercaya 🚀</p>
+            </div>
+
+            <div class="menu">
+                <button onclick="bukaHalaman(1)">
+                    <span class="gelembung-biru">📦 Stok Akun</span>
+                </button>
+                <a href="https://wa.me/6285894266605" target="_blank">
+                    <span class="gelembung-biru">💬 Hubungi Admin</span>
+                </a>
+                <a href="https://wa.me/6285894266605" target="_blank">
+                    <span class="gelembung-biru">💰 Jual Akun</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Halaman Produk -->
+        <section class="page" id="halaman1">
+            <div class="top">
+                <h2>📋 STOK AKUN TERSEDIA</h2>
+                <p>Pilih akun yang kamu butuhkan 🎯</p>
+            </div>
+            <div class="produk-grid" id="daftarProduk">
+                <p style="grid-column: 1 / -1; text-align: center; padding: 50px; color: #64748b;">📭 Belum ada stok akun</p>
+            </div>
+        </section>
+
+        <!-- Halaman Profil -->
+        <section class="page" id="halaman2">
+            <div class="profile">
+                <div class="profile-box">
+                    <h1>🏪 JBRAVINSTORE</h1>
+                    <p class="deskripsi-toko">Toko akun game terpercaya. Transaksi aman, proses cepat, dan bergaransi resmi 🛡️</p>
+
+                    <h3 class="layanan-judul">✨ Layanan Kami</h3>
+                    <div class="layanan-wrapper">
+                        <div class="gelembung-layanan">✅ Jual Akun Berkualitas</div>
+                        <div class="gelembung-layanan">💲 Beli Akun Harga Bersaing</div>
+                        <div class="gelembung-layanan">⚡ Proses Cepat & Aman</div>
+                        <div class="gelembung-layanan">🛡️ Garansi Keamanan</div>
+                        <div class="gelembung-layanan">💨 Respon Cepat</div>
+                    </div>
+
+                    <button class="btn-admin" id="loginBtn">🔐 Login Admin</button>
+                    <button class="btn-admin" id="tambahStokBtn" style="display:none;">➕ Tambah Stok</button>
+                    <a href="https://wa.me/6285894266605" target="_blank" class="btn-kontak">📞 Hubungi Kami</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Halaman Detail Produk -->
+    <div class="detail-page" id="halamanDetail">
+        <div class="detail-header">
+            <button class="kembali" onclick="tutupDetail()">⬅️ Kembali</button>
+            <h3 class="gelembung-biru">ℹ️ Detail Akun</h3>
+        </div>
+        <div class="detail-slider" id="detailGambar"></div>
+        <div class="detail-info">
+            <div class="kategori">
+                <span class="tag game" id="detailGame">🎮 Game</span>
+                <span class="tag jenis">📑 Reguler</span>
+                <span class="tag status-laku" id="detailStatus">❌ SUDAH LAKU</span>
+            </div>
+            <h2 id="detailNama"></h2>
+            <div class="harga-besar">💸 Rp <span id="detailHarga"></span></div>
+            <div class="deskripsi-lengkap">📝 <span id="detailDeskripsi"></span></div>
+            <button class="btn-beli-panjang" id="detailBeli">🛒 Beli Sekarang</button>
+            <button class="btn-tanya" id="detailTanya">❓ Tanya Admin</button>
+            <button class="btn-bagikan" id="detailBagikan">🔗 Bagikan Link</button>
+        </div>
+    </div>
+
+    <!-- Popup Form Tambah / Edit Produk -->
+    <div id="popupForm" class="popup">
+        <div class="form">
+            <h2 id="formJudul">📝 Tambah Stok Akun</h2>
+            <input type="hidden" id="editId">
+            <input type="text" id="namaAkun" placeholder="🎮 Nama Akun / Game" required>
+            <input type="number" id="hargaAkun" placeholder="💸 Harga (Rp)" min="1" required>
+            <textarea id="deskripsiAkun" placeholder="📝 Isi detail akun, level, item, dll..."></textarea>
+            <label>📸 Maksimal 15 foto</label>
+            <input type="file" id="fotoAkun" accept="image/*" multiple>
+            <button id="simpanBtn">💾 Simpan Produk</button>
+            <button id="tutupBtn">❌ Batal</button>
+        </div>
+    </div>
+
+    <!-- Navigasi Bawah -->
+    <nav class="bottom">
+        <button onclick="bukaHalaman(0)" id="nav0">
+            <span>🏠 Beranda</span>
+        </button>
+        <button onclick="bukaHalaman(1)" id="nav1">
+            <span>📦 Produk</span>
+        </button>
+        <button onclick="bukaHalaman(2)" id="nav2">
+            <span>👤 Profil</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    // Pengaturan
+    const PASSWORD_ADMIN = "JBRAVIN123";
+    let isAdmin = false;
+    let semuaProduk = JSON.parse(localStorage.getItem("dataProduk")) || [];
+    let produkSaatIni = null;
+   
